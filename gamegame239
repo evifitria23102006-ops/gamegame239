@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LoveLab - Main & Cocok Bareng</title>
+    <style>
+        :root {
+            --primary-color: #ff4b5c;
+            --secondary-color: #ff6b81;
+            --bg-color: #fff0f2;
+            --text-color: #333;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .app-container {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(255, 75, 92, 0.15);
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        h1 { color: var(--primary-color); margin-bottom: 10px; }
+        h2 { color: var(--secondary-color); margin-bottom: 15px; }
+        p { margin-bottom: 20px; font-size: 0.95rem; line-height: 1.5; }
+
+        .form-group {
+            text-align: left;
+            margin-bottom: 15px;
+        }
+
+        label { font-weight: 600; font-size: 0.85rem; color: #555; }
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin-top: 5px;
+            border: 2px solid #ffe0e5;
+            border-radius: 10px;
+            outline: none;
+            font-size: 1rem;
+        }
+
+        input:focus { border-color: var(--secondary-color); }
+
+        button {
+            width: 100%;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 10px;
+        }
+
+        button:hover { background: var(--secondary-color); }
+        button.secondary { background: #6c757d; margin-top: 5px; }
+        button.secondary:hover { background: #5a6268; }
+
+        .quote-box {
+            background: #fff5f6;
+            border-left: 4px solid var(--primary-color);
+            padding: 15px;
+            margin: 20px 0;
+            font-style: italic;
+            border-radius: 0 10px 10px 0;
+        }
+
+        /* Tic Tac Toe Style */
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 20px auto;
+            max-width: 250px;
+        }
+
+        .cell {
+            background: #fff0f2;
+            height: 75px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2rem;
+            font-weight: bold;
+            cursor: pointer;
+            color: var(--primary-color);
+        }
+
+        /* Truth or Dare Style */
+        .tod-card {
+            background: #fff5f6;
+            padding: 20px;
+            border-radius: 15px;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            margin-bottom: 20px;
+            border: 2px dashed var(--secondary-color);
+        }
+
+        .btn-group { display: flex; gap: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+
+    <!-- SCREEN 1: LANDING & LOGIN -->
+    <div id="screen-landing" class="screen active">
+        <h1>❤️ LoveLab</h1>
+        <p>Uji kecocokanmu, mainkan mini games seru, dan tumbuh bersama pasanganmu di satu layar!</p>
+        
+        <div class="form-group">
+            <label>Nama Kamu</label>
+            <input type="text" id="p1-name" placeholder="Masukkan nama kamu">
+        </div>
+        <div class="form-group">
+            <label>Tanggal Lahir Kamu</label>
+            <input type="date" id="p1-dob">
+        </div>
+        <div class="form-group">
+            <label>Nama Pasangan</label>
+            <input type="text" id="p2-name" placeholder="Masukkan nama pasangan">
+        </div>
+        <div class="form-group">
+            <label>Tanggal Lahir Pasangan</label>
+            <input type="date" id="p2-dob">
+        </div>
+
+        <button onclick="prosesPencocokan()">Cek Kecocokan & Masuk</button>
+    </div>
+
+    <!-- SCREEN 2: HASIL MATCH & DASHBOARD -->
+    <div id="screen-dashboard" class="screen">
+        <h2>Hasil Analisis Hubungan</h2>
+        <h1 id="match-percentage" style="font-size: 3.5rem; margin: 10px 0;">0%</h1>
+        <p id="match-analysis"></p>
+
+        <div class="quote-box" id="daily-quote"></div>
+
+        <hr style="border: 0; border-top: 1px solid #ffe0e5; margin: 20px 0;">
+        <h3>🎮 Main Bareng (1 Layar)</h3>
+        <button onclick="bukaGame('ttt')">Main Tic-Tac-Toe Cinta</button>
+        <button onclick="bukaGame('tod')">Main Truth or Dare</button>
+    </div>
+
+    <!-- SCREEN 3: GAME TIC TAC TOE -->
+    <div id="screen-game-ttt" class="screen">
+        <h2>Tic-Tac-Toe Cinta</h2>
+        <p id="ttt-status">Giliran Player 1</p>
+        <div class="board" id="ttt-board"></div>
+        <button class="secondary" onclick="kembaliKeDashboard()">Kembali ke Menu</button>
+    </div>
+
+    <!-- SCREEN 4: GAME TRUTH OR DARE -->
+    <div id="screen-game-tod" class="screen">
+        <h2>Truth or Dare Berdua</h2>
+        <p id="tod-turn">Siapa yang mau mulai duluan?</p>
+        <div class="tod-card" id="tod-display">Klik tombol di bawah untuk memilih tantangan</div>
+        <div class="btn-group">
+            <button onclick="getTod('truth')">Truth (Jujur)</button>
+            <button onclick="getTod('dare')">Dare (Tantangan)</button>
+        </div>
+        <button class="secondary" onclick="kembaliKeDashboard()">Kembali ke Menu</button>
+    </div>
+
+</div>
+
+<script>
+    // Data Global
+    let user = { p1: '', p2: '' };
+    const quotes = [
+        "Hubungan yang hebat bukan tentang dua orang sempurna, tapi tentang komitmen untuk saling melengkapi.",
+        "Cinta itu seperti game multiplayer. Butuh kerja sama tim dan komunikasi untuk memenangkan setiap levelnya.",
+        "Komunikasi adalah kunci. Jangan biarkan pasanganmu menebak-nebak apa isi pikiranmu.",
+        "Hal terbaik untuk digenggam dalam hidup adalah satu sama lain."
+    ];
+
+    const truths = [
+        "Apa kebiasaan burukku yang paling ingin kamu ubah?",
+        "Kapan pertama kali kamu sadar kalau kamu beneran suka sama aku?",
+        "Apa ketakutan terbesar kamu tentang hubungan kita?",
+        "Sebutkan satu sifatku yang paling sering bikin kamu kesel!"
+    ];
+
+    const dares = [
+        "Tatap mata aku selama 30 detik tanpa berkedip atau tersenyum!",
+        "Pinjamkan HP kamu ke aku selama 1 menit tanpa bertanya buat apa.",
+        "Beri aku pujian paling lebay yang bisa kamu pikirkan sekarang!",
+        "Nyanyikan reff dari lagu romantis favoritmu khusus buat aku!"
+    ];
+
+    // Navigasi Halaman
+    function switchScreen(screenId) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(screenId).classList.add('active');
+    }
+
+    // Fitur Kecocokan
+    function prosesPencocokan() {
+        const p1Name = document.getElementById('p1-name').value;
+        const p2Name = document.getElementById('p2-name').value;
+        
+        if(!p1Name || !p2Name) {
+            alert("Harap isi nama kalian berdua dulu ya!");
+            return;
+        }
+
+        user.p1 = p1Name;
+        user.p2 = p2Name;
+
+        // Algoritma persentase acak berbasis nama (agar selalu sama untuk nama yang sama)
+        const gabungNama = (p1Name + p2Name).toLowerCase();
+        let hitung = 0;
+        for (let i = 0; i < gabungNama.length; i++) {
+            hitung += gabungNama.charCodeAt(i);
+        }
+        const persentase = 60 + (hitung % 41); // Menghasilkan angka antara 60% - 100%
+
+        // Tampilkan Data
+        document.getElementById('match-percentage').innerText = persentase + "%";
+        document.getElementById('match-analysis').innerText = `Halo ${user.p1} & ${user.p2}, energi kalian sangat kuat! Berdasarkan kecocokan algoritma LoveLab, kalian berdua memiliki harmoni yang luar biasa tinggi. Jagalah selalu komunikasi kalian!`;
+        
+        // Tampilkan Quote Acak
+        document.getElementById('daily-quote').innerText = `💡 Motivasi Hari Ini: "${quotes[Math.floor(Math.random() * quotes.length)]}"`;
+
+        switchScreen('screen-dashboard');
+    }
+
+    function kembaliKeDashboard() {
+        switchScreen('screen-dashboard');
+    }
+
+    function bukaGame(gameType) {
+        if(gameType === 'ttt') {
+            initTTT();
+            switchScreen('screen-game-ttt');
+        } else if(gameType === 'tod') {
+            document.getElementById('tod-turn').innerText = `Giliran acak atau gantian ya antara ${user.p1} dan ${user.p2}!`;
+            document.getElementById('tod-display').innerText = "Silakan klik Truth atau Dare!";
+            switchScreen('screen-game-tod');
+        }
+    }
+
+    // LOGIK MINI GAME 1: TIC TAC TOE
+    let board = ['', '', '', '', '', '', '', '', ''];
+    let currentPlayer = '❤️'; 
+    let gameActive = true;
+
+    function initTTT() {
+        board = ['', '', '', '', '', '', '', '', ''];
+        currentPlayer = '❤️';
+        gameActive = true;
+        document.getElementById('ttt-status').innerText = `Giliran: ${user.p1} (${currentPlayer})`;
+        const boardEl = document.getElementById('ttt-board');
+        boardEl.innerHTML = '';
+        for(let i=0; i<9; i++) {
+            const cell = document.createElement('div');
+            cell.classList.add('cell');
+            cell.setAttribute('data-index', i);
+            cell.addEventListener('click', handleCellClick);
+            boardEl.appendChild(cell);
+        }
+    }
+
+    function handleCellClick(e) {
+        const index = e.target.getAttribute('data-index');
+        if(board[index] !== '' || !gameActive) return;
+
+        board[index] = currentPlayer;
+        e.target.innerText = currentPlayer;
+
+        checkTTTResult();
+    }
+
+    function checkTTTResult() {
+        const winPatterns = [
+            [0,1,2], [3,4,5], [6,7,8],
+            [0,3,6], [1,4,7], [2,5,8],
+            [0,4,8], [2,4,6]
+        ];
+        let won = false;
+        for(let pattern of winPatterns) {
+            if(board[pattern[0]] && board[pattern[0]] === board[pattern[1]] && board[pattern[0]] === board[pattern[2]]) {
+                won = true;
+                break;
+            }
+        }
+
+        if(won) {
+            const pemenang = currentPlayer === '❤️' ? user.p1 : user.p2;
+            document.getElementById('ttt-status').innerText = `🎉 ${pemenang} MENANG! Tim kerja sama yang kompak!`;
+            gameActive = false;
+            return;
+        }
+
+        if(!board.includes('')) {
+            document.getElementById('ttt-status').innerText = "Hasil Seri! Kalian berdua sama-sama hebat!";
+            gameActive = false;
+            return;
+        }
+
+        currentPlayer = currentPlayer === '❤️' ? '❌' : '❤️';
+        const namaSekarang = currentPlayer === '❤️' ? user.p1 : user.p2;
+        document.getElementById('ttt-status').innerText = `Giliran: ${namaSekarang} (${currentPlayer})`;
+    }
+
+    // LOGIK MINI GAME 2: TRUTH OR DARE
+    function getTod(type) {
+        const list = type === 'truth' ? truths : dares;
+        const randomText = list[Math.floor(Math.random() * list.length)];
+        document.getElementById('tod-display').innerText = `[${type.toUpperCase()}] \n\n ${randomText}`;
+    }
+</script>
+</body>
+</html>
